@@ -282,6 +282,8 @@ BOOL dlDrives::IsDriveFlash(DWORD item)
 			ret = TRUE;
 		if(stricmp(m_dList.pItemps[item].mountPath, "\\SystemRoot\\") == 0)
 			ret = TRUE;
+		if(stricmp(m_dList.pItemps[item].mountPath, "\\Device\\BuiltInMuSfc\\") == 0)
+			ret = TRUE;
 	}
 	return ret;
 }

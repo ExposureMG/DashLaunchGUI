@@ -122,150 +122,45 @@ VOID Nand::Init()
 
 NTSTATUS Nand::DoWriteFlashFile(BYTE* buffer, char* fileName, DWORD len)
 {
-	HANDLE hFlashFile;
-	NTSTATUS sta = 0;
-	char destStr[MAX_PATH] = "sysmedia:\\"; // "\\Device\\Flash\\"; 
-	strcat_s(destStr, MAX_PATH, fileName);
-	hFlashFile = CreateFile(destStr, GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
-	if(hFlashFile != INVALID_HANDLE_VALUE)
-	{
-		PBYTE buf = buffer;
-		DWORD tlen = len;
-		DWORD writeSz;
-		DWORD bWritten;
-		while(tlen > 0)
-		{
-			if(tlen > 0x4000)
-				writeSz = 0x4000;
-			else
-				writeSz = tlen;
-			lDbgPrint("%s: writing 0x%x bytes of 0x%x\n", fileName, writeSz, tlen);
-			bWritten = 0;
-			if(WriteFile(hFlashFile, buf, writeSz, &bWritten, NULL))
-			{
-				if(bWritten == writeSz)
-				{
-					tlen -= writeSz;
-					buf += writeSz; 
-					lDbgPrint("%s: writefile written: 0x%x 0x%x rem: 0x%x sta: %d\n", fileName, bWritten, len-tlen, tlen, GetLastError());
-				}
-				else
-				{
-					lDbgPrint("%s: write timed out! len 0x%x sta %d\n", fileName, len, GetLastError());
-					len = 0;
-					sta = -1;
-				}
-			}
-			else
-			{
-				sta = -1;
-				lDbgPrint("%s: write failed to complete... len 0x%x sta %d\n", fileName, len, GetLastError());
-			}
-		}
-		if(FlushFileBuffers(hFlashFile) != 0)
-		{
-			lDbgPrint("flush failed, error: %d\n", GetLastError());
-			sta = -4;
-		}
-		CloseHandle(hFlashFile);
-	}
-	else
-	{
-		lDbgPrint("%s: unable to OpenFile for writing: %s:0x%x\n", fileName, GetLastError());
-		sta = -3;
-	}
-	return sta;
+	lDbgPrint("Nand::DoWriteFlashFile BLOCKED - NAND write access is disabled.\n");
+	return (NTSTATUS)0xC0000022L; // STATUS_ACCESS_DENIED
 }
 
 // this is doing it the hard way, regular CreateFile and WriteFile work so long as you
 // write in multiples of 0x4000 bytes until the last file chunk
 NTSTATUS Nand::WriteFileToFlash(BYTE* buffer, char* fileName, DWORD len)
 {
-	ANSI_STRING nFlash;
-	HANDLE hFlashDev;
-	OBJECT_ATTRIBUTES atFlash;
-	IO_STATUS_BLOCK ioFlash;
-	NTSTATUS sta;
-	RtlInitAnsiString(&nFlash, DEVICE_FLASH);
-	InitializeObjectAttributes(&atFlash,&nFlash,OBJ_CASE_INSENSITIVE,NULL);
-
-	sta = NtOpenFile(&hFlashDev, GENERIC_WRITE|SYNCHRONIZE|FILE_READ_ATTRIBUTES, &atFlash, &ioFlash, OPEN_EXISTING, FILE_SYNCHRONOUS_IO_NONALERT);
-	if(sta >= 0)
-	{
-		sta = NtDeviceIoControlFile(hFlashDev, 0, 0, 0, &ioFlash, 0x3C8044, 0, 0, 0, 0); // sync/async? begin update transaction
-		if(sta >= 0)
-		{
-			DWORD iocode = 0x3c8048; // end update transaction
-			sta = DoWriteFlashFile(buffer, fileName, len);
-			if(sta < 0)
-				iocode = 0x3c804c; // begin update transaction ?? !!
-			NtDeviceIoControlFile(hFlashDev, 0, 0, 0, &ioFlash, iocode, 0, 0, 0, 0);// end sync/async and flush? end update transaction
-		}
-		NtClose(hFlashDev);
-	}
-	else
-	{
-		lDbgPrint("unable to OpenFile for ioclt: %s:%x\n", nFlash.Buffer, sta);
-	}
-	return sta;
+	lDbgPrint("Nand::WriteFileToFlash BLOCKED - NAND write access is disabled.\n");
+	return (NTSTATUS)0xC0000022L; // STATUS_ACCESS_DENIED
 }
 
 NTSTATUS Nand::DeleteFileFlash(char* fileName)
 {
-	char delStr[MAX_PATH] = "sysmedia:\\";
-	strcat_s(delStr, MAX_PATH, fileName);
-	if(DeleteFileA(delStr))
-		return 0;
-	return -1;
+	lDbgPrint("Nand::DeleteFileFlash BLOCKED - NAND write access is disabled.\n");
+	return (NTSTATUS)0xC0000022L; // STATUS_ACCESS_DENIED
 }
 
 BOOL Nand::Uninstall(VOID)
 {
-	if(XboxUtil::GetInstance().IsFileExist("sysmedia:\\lhelper.xex"))
-		DeleteFileFlash("lhelper.xex");
-	if(XboxUtil::GetInstance().IsFileExist("sysmedia:\\launch.xex"))
-		DeleteFileFlash("launch.xex");
-	return !(XboxUtil::GetInstance().IsFileExist("sysmedia:\\lhelper.xex")||XboxUtil::GetInstance().IsFileExist("sysmedia:\\launch.xex"));
+	lDbgPrint("Nand::Uninstall BLOCKED - NAND write access is disabled.\n");
+	return FALSE;
 }
 
 BOOL Nand::WriteLhelperToFlash(VOID)
 {
-	PVOID data;
-	DWORD len;
-	if(Resource::GetInstance().GetEmbeddedFile("lhelper", &data, &len))
-	{
-		if(WriteFileToFlash((PBYTE)data, "lhelper.xex", len) == 0)
-		{
-			return TRUE;
-		}
-	}
+	lDbgPrint("Nand::WriteLhelperToFlash BLOCKED - NAND write access is disabled.\n");
 	return FALSE;
 }
 
 BOOL Nand::WriteLaunchToFlash(VOID)
 {
-	PVOID data;
-	DWORD len;
-	if(Resource::GetInstance().GetEmbeddedFile("launch", &data, &len))
-	{
-		if(WriteFileToFlash((PBYTE)data, "launch.xex", len) == 0)
-		{
-			return TRUE;
-		}
-	}
+	lDbgPrint("Nand::WriteLaunchToFlash BLOCKED - NAND write access is disabled.\n");
 	return FALSE;
 }
 
 BOOL Nand::UpdateLaunchXex(VOID)
 {
-	Uninstall();
-	if(WriteLaunchToFlash())
-	{
-		if(WriteLhelperToFlash())
-		{
-			return TRUE;
-		}
-	}
+	lDbgPrint("Nand::UpdateLaunchXex BLOCKED - NAND write access is disabled.\n");
 	return FALSE;
 }
 
@@ -344,13 +239,6 @@ VOID Nand::CheckPatches(VOID)
 
 BOOL Nand::UpdatePatches(VOID)
 {
-	if(w_PatchesNeeded)
-	{
-		if(Updsvr::GetInstance().setPatches(w_patchFileData, w_patchFileSize))
-		{
-			CheckPatches();
-			return TRUE;
-		}
-	}
+	lDbgPrint("Nand::UpdatePatches BLOCKED - NAND write access is disabled.\n");
 	return FALSE;
 }

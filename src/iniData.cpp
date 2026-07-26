@@ -255,10 +255,12 @@ VOID IniData::WriteToFile(DWORD idx)
 		// write to the desired disk
 		if(dlDrives::GetInstance().IsDriveFlash(idx))
 		{
-			string cst;
-			ini.Save(cst);
-			//lDbgPrint("string len: %d cstr len %d\n", cst.size(), strlen(cst.c_str()));
-			Nand::GetInstance().WriteFileToFlash((PBYTE)cst.c_str(), "launch.ini", cst.size());
+			lDbgPrint("Saving to flash blocked - NAND write access is disabled.\n");
+			wsprintfW(infoText, L"NAND write access disabled: Cannot save to %S", INI_GET_FRIENDLY(idx));
+			m_infoBox.SetText(infoText);
+			XboxUtil::GetInstance().DeleteLink(INIDRIVEMOUNT);
+			ini.Reset();
+			return;
 		}
 		else
 			ini.SaveFile(INIPATH);
@@ -292,6 +294,13 @@ VOID IniData::ReadFromFile(DWORD idx)
 
 VOID IniData::RemoveFile(DWORD idx)
 {
+	if(dlDrives::GetInstance().IsDriveFlash(idx))
+	{
+		WCHAR infoText[80];
+		wsprintfW(infoText, L"NAND write access disabled: Cannot delete from %S", INI_GET_FRIENDLY(idx));
+		m_infoBox.SetText(infoText);
+		return;
+	}
 	XboxUtil::GetInstance().MountPath(INIDRIVEMOUNT, INI_GET_MOUNTPOINT(idx));
 	if(XboxUtil::GetInstance().IsFileExist(INIPATH))
 	{
