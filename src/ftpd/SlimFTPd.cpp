@@ -216,7 +216,10 @@ void FtpdAddStaticDevice(const char* user, char* device, char* mount)
 	devMount += ":";
 	devPath += device;
 	ConfSetMountPoint( user, devPath.c_str(), devMount.c_str(), 0 );
-	ConfSetPermission( 1, user, devPath.c_str(), "All", 0 );
+	if(stricmp(device, "Flash") == 0 || stricmp(device, "SysEx") == 0)
+		ConfSetPermission( 1, user, devPath.c_str(), "Read", 0 );
+	else
+		ConfSetPermission( 1, user, devPath.c_str(), "All", 0 );
 	ConfSetPermission( 1, user, "/", "Read", 0 );
 	ConfSetPermission( 1, user, "/", "List", 0 );
 
@@ -232,10 +235,10 @@ void FtpdSetDevices()
 		pvfs=pUsers->GetVFS(ftp.UserName[i].c_str());
 		if (pvfs)pvfs->MountClear();
 
-		for (j = 0; j < (int)dlDrives::GetInstance().GetNumDrives(); j++ )
+		for(j = 0; j < dlDrives::GetInstance().GetNumDrives(); j++)
 		{
-			PCHAR name = dlDrives::GetInstance().MountDrive(j);
-			if(name)
+			char* name = dlDrives::GetInstance().GetDriveMount(j);
+			if(name != NULL)
 			{
 				string MountPoint = name;
 				if(MountPoint.size() != 0)
@@ -247,9 +250,10 @@ void FtpdSetDevices()
 					//Mounting /Hdd1 for user xbox
  //					lDbgPrint("Mounting %s for user %s at %s\n", MountPoint.c_str(), ftp.UserName[i].c_str(), MountPath.c_str());
 					ConfSetMountPoint( ftp.UserName[i].c_str(), MountPath.c_str(), MountPoint.c_str(), 0 );
-					ConfSetPermission( 1, ftp.UserName[i].c_str(), MountPath.c_str(), "All", 0 );
-// 					ConfSetMountPoint( ftp.UserName[i].c_str(), "/xcon", "xcon:", 0 );
-// 					ConfSetPermission( 1, ftp.UserName[i].c_str(), "/xcon", "All", 0 );
+					if(stricmp(MountPoint.c_str(), "Flash:") == 0 || stricmp(MountPoint.c_str(), "NandMu:") == 0 || stricmp(MountPoint.c_str(), "FlashMu:") == 0)
+						ConfSetPermission( 1, ftp.UserName[i].c_str(), MountPath.c_str(), "Read", 0 );
+					else
+						ConfSetPermission( 1, ftp.UserName[i].c_str(), MountPath.c_str(), "All", 0 );
 				}
 			}
 		}

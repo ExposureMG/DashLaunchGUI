@@ -43,41 +43,7 @@ BOOL Updsvr::usvrResFuncts(HMODULE hMod)
 
 BOOL Updsvr::usvrLoad(void)
 {
-	PVOID loadAddr;
-	DWORD size;
-	if(Resource::GetInstance().GetEmbeddedFile("usvr", &loadAddr, &size))
-	{
-		PBYTE dat = (BYTE*)VirtualAlloc(NULL, size, MEM_COMMIT|MEM_LARGE_PAGES, PAGE_READWRITE);
-		if(dat)
-		{
-			NTSTATUS ret;
-			HMODULE hTemp;
-			XMemCpy(dat, loadAddr, size);
-			//lDbgPrint("module at %08x size %08x\n", loadAddr, size);
-			ret = XexLoadImageFromMemory(dat, size, "usvr.xex", XEX_MODULE_TYPE_TITLE_DLL, 0, (PHANDLE)&hTemp);
-			VirtualFree(dat, 0, MEM_RELEASE);
-			if(ret >= 0)
-			{
-				BOOL ret = usvrResFuncts(hTemp);
-#ifdef LOG_EXTRA_OUT
-				if(ret)
-					lDbgPrint("usvrLoad: resolved functions OK\n");
-				else
-					lDbgPrint("usvrLoad: could not resolve functions\n");
-#endif
-				return ret;
-			}
-			else
-				lDbgPrint("loading usvr.xex failed! ret: 0x%08x\n", ret);
-		}
-		else
-			lDbgPrint("unable to allocate memory to load usvr.xex\n");
-	}
-#ifdef LOG_EXTRA_OUT
-	else
-		lDbgPrint("usvrLoad: could not locate embedded file\n");
-#endif
-
+	lDbgPrint("Updsvr::usvrLoad BLOCKED - Update server loading is disabled.\n");
 	return FALSE;
 }
 

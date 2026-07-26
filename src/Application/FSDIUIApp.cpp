@@ -26,10 +26,7 @@ HRESULT CFSDIUIApp::InitializeUI( void * pInitData )
 	lDbgPrint("InitializeUI: InitNetwork\n");
 #endif
 	XboxUtil::GetInstance().InitNetwork();
-#ifdef LOG_EXTRA_OUT
-	lDbgPrint("InitializeUI: usvrLoad\n");
-#endif
-	Updsvr::GetInstance().usvrLoad();
+	// Updsvr::GetInstance().usvrLoad();
 	// mount sysroot 
 #ifdef LOG_EXTRA_OUT
 	lDbgPrint("InitializeUI: mount sysroot\n");

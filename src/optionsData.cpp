@@ -319,18 +319,13 @@ VOID OptionsData::HandleCategory(int idx)
 
 VOID OptionsData::ToggleBoolOption(int idx)
 {
-	DWORD tidx = m_optsShow.at(idx).listItem;
-	DWORD val = FALSE;
-	if(m_optsList.at(tidx).optionVal == 0)
-		val = TRUE;
-	DashLaunch::GetInstance().dlaunchSetOptVal(tidx, &val);
+	lDbgPrint("ToggleBoolOption BLOCKED - Live kernel patching is disabled.\n");
 	RefreshShownList();
 }
 
 VOID OptionsData::SetValOption(int idx, DWORD val)
 {
-	DWORD tidx = m_optsShow.at(idx).listItem;
-	DashLaunch::GetInstance().dlaunchSetOptVal(tidx, &val);
+	lDbgPrint("SetValOption BLOCKED - Live kernel patching is disabled.\n");
 	RefreshShownList();
 }
 
@@ -470,19 +465,6 @@ VOID OptionsData::PathClear(int idx)
 
 VOID OptionsData::ValClear(int idx)
 {
-	DWORD tidx = m_optsShow.at(idx).listItem;
-	DWORD val = FALSE;
-	switch(m_optsShow.at(idx).optType)
-	{
-	case DL_OPT_TYPE_WORD: // filter for any, use text input
-// 	case DL_OPT_TYPE_WORDREGION: // filter for xex and container
-// 	case DL_OPT_TYPE_WORDPORT: // filter for xex
-	case DL_OPT_TYPE_DWORD:
-// 	case DL_OPT_TYPE_DWORDTIME:
-		DashLaunch::GetInstance().dlaunchSetOptVal(tidx, &val);
-		RefreshShownList();
-		break;
-	default:
-		break;
-	}
+	lDbgPrint("ValClear BLOCKED - Live kernel patching is disabled.\n");
+	RefreshShownList();
 }

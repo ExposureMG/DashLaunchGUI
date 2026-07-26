@@ -167,7 +167,7 @@ HRESULT InstallerMain::OnInit(XUIMessageInit* pInitData, BOOL& bHandled)
 	lDbgPrint("OnInit: timers are ready\n");
 #endif
 
-	m_currScene = SCENE_LIVEOPT;
+	m_currScene = SCENE_INICONF;
 	m_isKernelSupported = DashLaunch::GetInstance().kernelVersionCheck();
 	UpdateInstallStatus();
 #ifdef LOG_EXTRA_OUT
@@ -186,7 +186,7 @@ HRESULT InstallerMain::OnInit(XUIMessageInit* pInitData, BOOL& bHandled)
 	if(m_isRunning && m_isUpToDate)
 	{
 		DWORD caopt;
-		SetCurrentScene(SCENE_LIVEOPT);
+		SetCurrentScene(SCENE_INICONF);
 		if(DashLaunch::GetInstance().canUseImports())
 		{
 #ifdef LOG_EXTRA_OUT
@@ -1036,7 +1036,7 @@ VOID InstallerMain::Install(BOOL BootTime)
 	PWCHAR rightbut = Strings::GetInstance().Look(L"quit");
 	UpdateInstallStatus();
 	if(BootTime)
-		m_currScene = SCENE_LIVEOPT;
+		m_currScene = SCENE_INICONF;
 	if(!m_isKernelSupported)
 	{
 		wsprintfW(utxt, Strings::GetInstance().Lookup(L"unsupported"), m_kernelVer);
@@ -1099,9 +1099,9 @@ VOID InstallerMain::SetCurrentScene(DWORD scene)
 	{
 		m_prevScene = m_currScene;
 		if(scene == SCENE_MAX)
-			m_currScene = SCENE_MIN+1;
+			m_currScene = SCENE_INICONF;
 		else if(scene == SCENE_MIN)
-			m_currScene = SCENE_MAX-1;
+			m_currScene = SCENE_INICONF;
 		else
 			m_currScene = scene;
 	}

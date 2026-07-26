@@ -64,60 +64,14 @@ BOOL DashLaunch::CheckLoad(VOID)
 
 VOID DashLaunch::Unload(VOID)
 {
-	if(m_isLoaded && m_importsGood)
-	{
-		//lDbgPrint("telling dash launch to unhook %08x\n", m_handle);
-		dlaunchShutdown();
-		XexUnloadImage(m_handle);
-		m_importsGood = FALSE;
-		m_isLoaded = FALSE;
-		m_ldat = NULL;
-	}
-	CheckVersion();
-}
-
-static PVOID loadAddr;
-static DWORD loadXsz;
-static volatile BOOL loadFinished;
-static VOID LoadDashLaunchThread(VOID)
-{
-	HANDLE hTemp;
-	NTSTATUS ret = XexLoadImageFromMemory(loadAddr, loadXsz, "launch.xex", 8, 0, &hTemp);
-	if(ret != 0)
-		lDbgPrint("loading launch.xex failed! ret: 0x%08x\n", ret);
-	loadFinished = TRUE;
+	lDbgPrint("DashLaunch::Unload BLOCKED - Unloading launch.xex is disabled.\n");
+	return;
 }
 
 VOID DashLaunch::Load(VOID)
 {
-	loadFinished = FALSE;
-	if(Resource::GetInstance().GetEmbeddedFile("launch", &loadAddr, &loadXsz))
-	{
-		HANDLE pthread;
-		DWORD pthreadid;
-		DWORD sta;
-		PBYTE dat = (BYTE*)VirtualAlloc(NULL, loadXsz, MEM_COMMIT|MEM_LARGE_PAGES, PAGE_READWRITE);
-		if(dat != NULL)
-		{
-			XMemCpy(dat, loadAddr, loadXsz);
-			loadAddr = (PVOID)dat;
-			sta = ExCreateThread(&pthread, 0, &pthreadid, (PVOID) XapiThreadStartup , (LPTHREAD_START_ROUTINE)LoadDashLaunchThread, NULL, 0x2);
-			XSetThreadProcessor(pthread, 4);
-			SetThreadPriority(pthread, THREAD_PRIORITY_TIME_CRITICAL);
-			ResumeThread(pthread);
-			CloseHandle(pthread);
-
-			while(loadFinished == FALSE)
-				Sleep(60);
-			ResolveEntities();
-			VirtualFree(dat, 0, MEM_RELEASE);
-			if(m_importsGood)
-			{
-				dlaunchForceIniLoad(NULL);
-				//lDbgPrint("resolve entities: m_isloaded %d m_importsgood %d m_ldat %x\n", m_isLoaded, m_importsGood, m_ldat);
-			}
-		}
-	}
+	lDbgPrint("DashLaunch::Load BLOCKED - Loading launch.xex into memory is disabled.\n");
+	return;
 }
 
 BOOL DashLaunch::CheckVersion(VOID)
